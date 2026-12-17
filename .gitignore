@@ -1,0 +1,4 @@
+# tiny-linux build artifacts
+tiny-linux/dl/
+tiny-linux/rootfs/
+tiny-linux/initramfs_tiny_linux.cpio.gz
