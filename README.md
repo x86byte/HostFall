@@ -83,7 +83,7 @@ tiny-linux/build.sh assembles the initramfs.
 
 ## Credits
 
-Zakariae Tafjouti (@x86byte)
+Zakariae Tafjouti (@x86byte)(https://github.com/x86byte) https://x.com/x86byte
 
 Mohamed Boutrig (https://x.com/TopsEE637434)
 
