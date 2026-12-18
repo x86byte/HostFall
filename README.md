@@ -41,39 +41,25 @@ and gzip.
 
 ## Run
 
-Boot the Tiny Linux guest on the stock QEMU with the vulnerable device layout.
-The guest kernel is the host's stock Ubuntu vmlinuz, for example
-/boot/vmlinuz-7.0.0-48-generic.
+    ./run.sh [--build] [--auto-exit]
 
-    /usr/bin/qemu-system-x86_64 -M q35 -m 256M -smp 1 -cpu max -nodefaults \
-      -display none -serial stdio -monitor none -accel tcg \
-      -drive if=none,id=drv0,driver=null-co,size=1G,latency-ns=200000000 \
-      -drive if=none,id=drvC,driver=null-co,size=1G \
-      -drive if=none,id=drvD,driver=null-co,size=1G,latency-ns=600000000000 \
-      -drive if=none,id=drvG,driver=null-co,size=1G,latency-ns=600000000000 \
-      -device pcie-root-port,id=rp0,slot=1,chassis=1 \
-      -device pcie-pci-bridge,id=ppb0,bus=rp0 \
-      -device virtio-blk-pci,id=blk0,bus=ppb0,addr=2,drive=drv0,ioeventfd=off \
-      -device virtio-gpu-pci,id=gpu0,bus=ppb0,addr=1,ioeventfd=off \
-      -device pcie-root-port,id=rp1,slot=2,chassis=2 \
-      -device virtio-scsi-pci,id=scsiC,bus=rp1,ioeventfd=off \
-      -device scsi-hd,bus=scsiC.0,drive=drvC,channel=0,scsi-id=0,lun=0 \
-      -device pcie-root-port,id=rp2,slot=3,chassis=3 \
-      -device virtio-scsi-pci,id=scsiD,bus=rp2,ioeventfd=on,vectors=64 \
-      -device scsi-hd,bus=scsiD.0,drive=drvD,channel=0,scsi-id=0,lun=0 \
-      -device scsi-hd,bus=scsiD.0,drive=drvG,channel=0,scsi-id=0,lun=1 \
-      -device qemu-xhci,id=xhci,addr=4 \
-      -device usb-ccid,bus=xhci.0 \
-      -kernel /boot/vmlinuz-7.0.0-48-generic \
-      -initrd tiny-linux/initramfs_tiny_linux.cpio.gz \
-      -append 'console=ttyS0 rdinit=/init quiet initcall_blacklist=virtio_pci_driver_init'
+run.sh boots the Tiny Linux guest in a QEMU GTK window and waits for you to
+type /exploit in the guest VGA terminal. When the host proof file appears it
+reports the guest nonce, confirms a fresh gnome-calculator process, and prints
+PASS.
+
+--build      rebuild tiny-linux/initramfs_tiny_linux.cpio.gz from hostfall.cpp
+--auto-exit  close the QEMU window ~4s after PASS (non-interactive runs)
+
+The guest kernel is the host's stock Ubuntu vmlinuz, expected at
+tiny-linux/vmlinuz-7.0.0-48-generic (run.sh falls back to a local kernel path).
 
 initcall_blacklist keeps the virtio devices unclaimed so the guest drives them
 directly over PCI config and ECAM; xhci_hcd still binds so usbfs exposes the
 usb-ccid reader.
 
-On success the host spawns gnome-calculator and writes the guest nonce to a
-proof file in the working directory.
+On success the host spawns gnome-calculator and writes the guest nonce to the
+proof file p in the repository root.
 
 ## Guest
 
