@@ -51,16 +51,22 @@ export XDG_DATA_DIRS="/usr/share/ubuntu:/usr/share/gnome:/usr/local/share:/usr/s
 echo "[run] display : WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-<unset>} XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-<unset>}"
 
 QEMU="/usr/bin/qemu-system-x86_64"
-KERNEL="$ROOT/tiny-linux/vmlinuz-7.0.0-48-generic"
-if [ ! -r "$KERNEL" ]; then
-  ALT="/home/Pwn2OwnSeeker-x86byte/Dev/kernel/extract/boot/vmlinuz-7.0.0-48-generic"
-  if [ -r "$ALT" ]; then
-    KERNEL="$ALT"
-  else
-    echo "[run] ERROR: no readable kernel at $KERNEL (or $ALT)" >&2
-    exit 1
+KERNEL=""
+for cand in \
+  "$ROOT/tiny-linux/vmlinuz-7.0.0-48-generic" \
+  "${HF_KERNEL:-}" \
+  "$HOME/Dev/kernel/extract/boot/vmlinuz-7.0.0-48-generic" \
+  "/boot/vmlinuz-7.0.0-48-generic"; do
+  if [ -n "$cand" ] && [ -r "$cand" ]; then
+    KERNEL="$cand"
+    break
   fi
+done
+if [ -z "$KERNEL" ]; then
+  echo "[run] ERROR: no readable kernel found (tried tiny-linux/, HF_KERNEL, \$HOME/Dev/kernel/extract/boot, /boot)" >&2
+  exit 1
 fi
+echo "[run] kernel : $KERNEL"
 INITRD="$ROOT/tiny-linux/initramfs_tiny_linux.cpio.gz"
 if [ "$BUILD" = "1" ] || [ ! -f "$INITRD" ] || [ "$ROOT/hostfall.cpp" -nt "$INITRD" ]; then
   echo "[run] building tiny-linux initramfs from hostfall.cpp ..."
