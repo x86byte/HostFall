@@ -6,6 +6,11 @@ inside an x86_64 Linux guest chains three disclosed QEMU defects into a
 deterministic write primitive, replaces USBDevice.port with a forged USBPort,
 and redirects control to system() inside the host QEMU process.
 
+
+[HostRec.webm](https://github.com/user-attachments/assets/5cfd98ef-e167-415d-9eeb-69a6a6fac63e)
+
+-----------
+
 The three defects are fixed in upstream QEMU 11.x. HostFall chains them against
 an LTS package that still carries the vulnerable code. The defects are not new;
 the chain is.
