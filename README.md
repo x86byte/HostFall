@@ -8,6 +8,10 @@ and redirects control to system() inside the host QEMU process.
 
 [HostFall demo video](assets/HostRec.webm)
 
+[HostRec.webm](https://github.com/user-attachments/assets/4aa28cd5-a703-47ef-96a0-59628ddce25e)
+
+------------
+
 The three defects are fixed in upstream QEMU 11.x. HostFall chains them against
 an LTS package that still carries the vulnerable code. The defects are not new;
 the chain is.
